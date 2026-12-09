@@ -1,0 +1,69 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test, coverage, and type-checker caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Logs and runtime files
+logs/*
+!logs/.gitkeep
+*.log
+*.pid
+
+# Uploaded or generated applicant data (may contain PII)
+data/uploads/
+data/processed/
+data/exports/
+
+# Local vector database / Milvus data
+milvus_data/
+volumes/
+
+# Build and packaging artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+# Local Milvus Lite database and other database files
+data/vector_db/
+*.db
+
+# Local configuration and runtime uploads
+.env
