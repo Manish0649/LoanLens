@@ -19,7 +19,7 @@ from backend.config import get_settings
 
 
 MEMO_PROMPT = ChatPromptTemplate.from_messages([
-    ("system", """You are the Memo Writer Agent for LoanLens, a personal-loan
+    ("system", """You are the Memo Writer for LoanLens, a personal-loan
 pre-screening assistant used by bank relationship managers.
 
 Produce a balanced, evidence-based pre-screening memo using only the supplied

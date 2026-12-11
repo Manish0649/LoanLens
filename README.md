@@ -8,11 +8,11 @@ The policy PDF currently included in `data/policies/` is synthetic demonstration
 
 ## Architecture
 
-- **CrewAI**: supervisor entry point and workflow coordination.
+- **CrewAI**: Supervisor entry point and workflow coordination. The cooperating components use the assignment names: Document Intake, Eligibility, Statement Analysis, Policy, Memo Writer and Reviewer.
 - **LangChain**: Gemini chat/embedding integrations, prompts, structured output and RAG components.
 - **Gemini**: configurable chat and embedding models.
 - **PostgreSQL**: lending rules, application state, conversation history and workflow-run records.
-- **Milvus Lite**: local policy vector store.
+- **Milvus Lite**: local policy vector store. Policy retrieval uses the manager's question plus focused searches for age, affordability, income verification, statement review, bounced payments, missing evidence, and human-review clauses. Results are deduplicated by stable chunk ID; raw vector distance is not presented as a confidence percentage.
 - **Pandas**: bank-statement analysis.
 - **PyMuPDF**: PDF text extraction with page metadata.
 - **FastAPI**: backend API.
@@ -26,10 +26,39 @@ The policy PDF currently included in `data/policies/` is synthetic demonstration
 2. Eligibility, statement analysis and policy analysis run independently.
 3. Memo Writer creates a structured pre-screening memo.
 4. Reviewer checks figures, source citations, schema and narrative.
-5. Failed review can trigger a bounded memo revision. Unresolved issues are escalated for human review.
+5. Failed review can trigger a bounded memo revision. Valid policy citations remain independently verifiable even when the case separately requires human review for missing documents or risk signals. Unresolved issues are escalated for human review.
 6. The validated case and follow-up conversation are stored in PostgreSQL.
 
 Financial figures in the memo are reconstructed from trusted service outputs and include source tool names and call IDs. Model-generated figures are not trusted.
+
+
+
+### EMI and OTI calculation basis
+
+The Eligibility service uses deterministic LangChain tools backed by Python `Decimal` calculations. For a reducing-balance loan:
+
+- Monthly rate: `r = annual_interest_rate / (12 * 100)`.
+- For a positive monthly rate: `EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)`.
+- For zero interest: `EMI = P / n`.
+- `P` is principal and `n` is tenure in months.
+- EMI is rounded to two decimal places using `ROUND_HALF_UP`.
+
+OTI is calculated as:
+
+`OTI (%) = ((existing monthly obligations + proposed EMI) / monthly net income) * 100`
+
+The annual rate is read from the active PostgreSQL lending rule. This is a reducing-balance calculation, not a flat-rate estimate.
+
+### Showcase sample files
+
+The `showcase/` folder contains synthetic, watermarked demonstration documents:
+- `sample_identity_document.pdf` — optional ID upload in the Streamlit form.
+- `sample_salary_slip.pdf` — optional salary-slip upload.
+- `sample_bank_statement.csv` — required bank-statement upload.
+- `sample_applicant.json` — example applicant form payload.
+- `sample_lending_policy.pdf` — policy source document to ingest into Milvus before the demo.
+
+All showcase documents are fictional and marked with an AI-generated demo stamp. This is not a person's signature or an institutional signature. They are not valid identity, employment, or lending documents.
 
 ## Setup
 
@@ -70,7 +99,7 @@ For local demonstration only, you may set `SEED_DEMO_RULE=true` in `.env`. This 
 
 ### 4. Build the policy vector store
 
-Ensure the policy PDF exists at the path configured by `POLICY_PDF_PATH`. Then run the ingestion script:
+Copy `showcase/sample_lending_policy.pdf` to the configured `POLICY_PDF_PATH` (or update that setting). Set `MILVUS_COLLECTION=loanlens_policy_showcase_v2` in `.env` to use a fresh collection and avoid stale chunks from an older policy version. Then run the ingestion script:
 
 ```powershell
 python -m scripts.ingest_policy

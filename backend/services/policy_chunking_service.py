@@ -1,5 +1,6 @@
 
 import hashlib
+import re
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -54,11 +55,15 @@ def chunk_policy_pages(
                 f"Page {page_number} contains no text."
             )
 
+        heading_match = re.search(r"(?m)^\s*(\d+\.\s+[^\n]+)", text)
+        section = heading_match.group(1).strip() if heading_match else None
+
         page_document = Document(
             page_content=text,
             metadata={
                 "document_name": document_name,
                 "page_number": page_number,
+                "section": section,
             },
         )
 

@@ -1,0 +1,11 @@
+{
+  "applicant_id": "LN-DEMO-001",
+  "full_name": "Aarav Mehta",
+  "age": 28,
+  "employment_type": "salaried",
+  "employer_name": "Northstar Demo Services Pvt. Ltd.",
+  "monthly_net_income": "80000.00",
+  "existing_monthly_obligations": "12000.00",
+  "requested_loan_amount": "300000.00",
+  "requested_tenure_months": 36
+}

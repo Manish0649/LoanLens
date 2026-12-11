@@ -11,6 +11,7 @@ def retrieved_chunks():
         {
             "document_name": "LoanLens_Synthetic_Lending_Policy.pdf",
             "page_number": 1,
+            "section": "2. Applicant criteria",
             "chunk_id": "chunk-001",
             "content": (
                 "POL-ELIG-001 — Minimum age: Applicant should be "
@@ -126,3 +127,18 @@ def test_mixed_valid_and_invalid_citations(
         "failed source verification" in finding
         for finding in result.findings
     )
+
+
+def test_wrong_section_is_rejected_when_source_metadata_has_section(
+    retrieved_chunks, valid_citation
+):
+    invalid_citation = valid_citation.model_copy(
+        update={"section": "3. Affordability"}
+    )
+    findings = PolicyFindings(
+        applicant_id="LN-1001",
+        citations=[invalid_citation],
+    )
+    result = validate_policy_citations(findings, retrieved_chunks)
+    assert result.citations == []
+    assert result.requires_manual_review is True

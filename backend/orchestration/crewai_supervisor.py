@@ -104,7 +104,7 @@ def build_supervisor_crew() -> Crew:
     )
 
     supervisor = Agent(
-        role="LoanLens Workflow Supervisor",
+        role="Supervisor",
         goal=(
             "Coordinate the LoanLens pre-screening workflow by invoking "
             "the provided validated workflow tool exactly once."

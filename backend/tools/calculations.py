@@ -8,10 +8,24 @@ def calculate_emi(
     tenure_months: int
 ) -> Decimal:
     """
-    Calculate monthly EMI using the reducing balance method.
+    Calculate the fixed monthly instalment using the reducing-balance method.
 
-    annual_interest_rate is expressed as a percentage.
-    Example: 12 means 12% per annum.
+    Inputs:
+      principal: loan principal in currency units (e.g. INR).
+      annual_interest_rate: nominal annual rate as a percentage (12 means 12%).
+      tenure_months: repayment term in whole months.
+
+    Convert the annual percentage to a monthly decimal rate:
+        r = annual_interest_rate / (12 * 100)
+
+    For r > 0:
+        EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+
+    For r = 0:
+        EMI = P / n
+
+    The returned EMI is rounded to two decimal places using ROUND_HALF_UP.
+    This is a reducing-balance EMI, not a flat/simple-interest estimate.
     """
 
     principal = Decimal(str(principal))
@@ -81,3 +95,52 @@ def calculate_oti(
             Decimal("0.01"),
             rounding=ROUND_HALF_UP
         )
+
+
+# LangChain tool wrappers expose deterministic calculators with explicit schemas
+# and descriptions. The Eligibility service invokes these tools; the LLM does
+# not invent or calculate financial figures.
+from langchain_core.tools import tool
+
+
+@tool("emi_calculator")
+def emi_calculator_tool(
+    principal: Decimal,
+    annual_interest_rate: Decimal,
+    tenure_months: int,
+) -> str:
+    """Calculate the proposed monthly loan EMI in INR.
+
+    Use the reducing-balance method. `annual_interest_rate` is a percentage
+    per annum (for example, 12 means 12%), not a decimal fraction. The tool
+    converts it to a monthly rate, handles zero-interest loans, validates
+    positive principal and tenure, and returns the EMI rounded to 2 decimals.
+    """
+    return str(
+        calculate_emi(
+            principal=principal,
+            annual_interest_rate=annual_interest_rate,
+            tenure_months=tenure_months,
+        )
+    )
+
+
+@tool("obligation_to_income_calculator")
+def obligation_to_income_calculator_tool(
+    existing_obligations: Decimal,
+    proposed_emi: Decimal,
+    monthly_income: Decimal,
+) -> str:
+    """Calculate monthly obligation-to-income ratio as a percentage.
+
+    OTI = ((existing monthly obligations + proposed loan EMI) /
+    monthly net income) * 100. All monetary inputs must use the same currency
+    and monthly period. Returns a percentage rounded to 2 decimals.
+    """
+    return str(
+        calculate_oti(
+            existing_obligations=existing_obligations,
+            proposed_emi=proposed_emi,
+            monthly_income=monthly_income,
+        )
+    )

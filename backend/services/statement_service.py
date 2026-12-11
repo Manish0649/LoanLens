@@ -1,3 +1,4 @@
+"""Statement Analysis: Pandas-based bank-statement metrics and quality checks."""
 
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path

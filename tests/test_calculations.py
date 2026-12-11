@@ -71,3 +71,24 @@ def test_oti_rejects_negative_obligations():
             Decimal("5000"),
             Decimal("50000")
         )
+
+
+def test_emi_for_loanlens_showcase_example():
+    # INR 300,000 at 12% p.a. for 36 months, reducing-balance method.
+    result = calculate_emi(
+        Decimal("300000"),
+        Decimal("12"),
+        36,
+    )
+    assert result == Decimal("9964.29")
+
+
+def test_emi_langchain_tool_has_expected_result():
+    from backend.tools.calculations import emi_calculator_tool
+
+    result = emi_calculator_tool.invoke({
+        "principal": "300000",
+        "annual_interest_rate": "12",
+        "tenure_months": 36,
+    })
+    assert result == "9964.29"

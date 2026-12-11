@@ -47,7 +47,7 @@ class Settings:
         "LOANLENS_MILVUS_URI",
         str(PROJECT_ROOT / "data" / "vector_db" / "loanlens_milvus.db"),
     )
-    milvus_collection: str = os.getenv("MILVUS_COLLECTION", "loanlens_policy")
+    milvus_collection: str = os.getenv("MILVUS_COLLECTION", "loanlens_policy_showcase_v2")
     milvus_index_type: str = os.getenv("MILVUS_INDEX_TYPE", "AUTOINDEX")
     milvus_metric_type: str = os.getenv("MILVUS_METRIC_TYPE", "COSINE")
 

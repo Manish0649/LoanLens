@@ -38,3 +38,21 @@ def get_active_lending_rule(rule_code: str) -> dict:
 
     finally:
         db.close()
+
+
+# Expose the database lookup as a typed LangChain tool for the Eligibility
+# workflow. The service still validates the returned rule before calculating.
+import json
+from langchain_core.tools import tool
+
+
+@tool("lending_rule_lookup")
+def lending_rule_lookup_tool(rule_code: str) -> str:
+    """Fetch the active personal-loan lending rule from PostgreSQL.
+
+    Returns the annual interest rate, maximum OTI percentage, minimum age,
+    maximum age and rule code for the requested active rule. Raises an error
+    when the rule is missing or inactive.
+    """
+    rule = get_active_lending_rule(rule_code)
+    return json.dumps(rule, default=str)

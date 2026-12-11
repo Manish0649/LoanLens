@@ -15,7 +15,7 @@ from backend.config import get_settings
 
 
 REVIEW_PROMPT = ChatPromptTemplate.from_messages([
-    ("system", """You are the independent Reviewer Agent for LoanLens.
+    ("system", """You are the independent Reviewer for LoanLens.
 Review the memo against the supplied validated evidence. Look for unsupported
 claims, inconsistent risk characterization, missing limitations, misleading
 wording, and any suggestion that a human decision has already been made.
@@ -60,16 +60,22 @@ def _expected_figures(state: LoanApplicationState, tool_call_ids: dict[str, str]
 
 def _verify_figures(memo: Memo, state: LoanApplicationState, tool_call_ids: dict[str, str]) -> bool:
     expected = _expected_figures(state, tool_call_ids)
-    actual = {
+    actual_items = [
         (item.label, item.value, item.source_tool, item.tool_call_id)
         for item in memo.figures
-    }
-    return bool(actual) and actual.issubset(expected)
+    ]
+    actual = set(actual_items)
+    # Every expected financial figure must be present exactly once with its
+    # trusted source and call ID; a subset check would let omitted figures pass.
+    return bool(expected) and len(actual_items) == len(expected) and actual == expected
 
 
 def _verify_citations(state: LoanApplicationState, memo: Memo) -> bool:
     policy = state.policy_findings
-    if policy is None or policy.requires_manual_review or not policy.citations:
+    # A case may require human review for missing documents or risk signals
+    # while its citations are still perfectly valid. Review status and source
+    # verification are separate checks.
+    if policy is None or not policy.citations:
         return False
 
     # The memo must preserve exactly the citations already verified by Policy Agent.

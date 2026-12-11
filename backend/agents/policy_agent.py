@@ -15,7 +15,7 @@ POLICY_PROMPT = ChatPromptTemplate.from_messages([
     (
         "system",
         """
-You are the Policy Analysis Agent in LoanLens.
+You are the Policy Agent in LoanLens.
 
 Your responsibility is to analyse loan applications against
 the supplied lending policy evidence.
@@ -25,7 +25,7 @@ STRICT RULES:
 2. Never invent policy rules, thresholds, or requirements.
 3. If evidence is insufficient, explicitly state that.
 4. Every citation must refer to a supplied chunk.
-5. Copy document name, page number and chunk ID exactly.
+5. Copy document name, page number, section and chunk ID exactly when supplied.
 6. The citation excerpt must be copied exactly from its chunk.
 7. Distinguish direct policy requirements from interpretation.
 8. Flag incomplete, conflicting, or insufficient evidence
@@ -82,6 +82,11 @@ def validate_policy_citations(
         is_valid = (
             citation.document_name == matching_chunk["document_name"]
             and citation.page_number == matching_chunk["page_number"]
+            and (
+                not citation.section
+                or not matching_chunk.get("section")
+                or citation.section == matching_chunk["section"]
+            )
             and citation.excerpt.strip()
             in matching_chunk["content"]
         )
@@ -139,8 +144,9 @@ def analyse_policy(
         [
             (
                 f"Document: {chunk['document_name']}\n"
-                f"Page: {chunk['page_number']}\n"
-                f"Chunk ID: {chunk['chunk_id']}\n"
+                f"Page: {chunk['page_number']}\\n"
+                f"Section: {chunk.get('section') or 'Not specified'}\\n"
+                f"Chunk ID: {chunk['chunk_id']}\\n"
                 f"Content:\n{chunk['content']}"
             )
             for chunk in retrieved_chunks

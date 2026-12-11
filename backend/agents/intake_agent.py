@@ -1,4 +1,4 @@
-"""Applicant form validation and supporting-document intake."""
+"""Document Intake: applicant form validation and supporting-document intake."""
 from pathlib import Path
 
 from backend.schemas.applicant import ApplicantProfile

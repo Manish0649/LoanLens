@@ -78,3 +78,12 @@ def test_empty_page_text_is_rejected():
             [{"page_number": 1, "text": " "}],
             "policy.pdf",
         )
+
+
+def test_section_heading_is_preserved_in_chunk_metadata():
+    pages = [{
+        "page_number": 2,
+        "text": "3. Affordability and EMI policy\\nOTI must be calculated.",
+    }]
+    result = chunk_policy_pages(pages, "policy.pdf")
+    assert result[0].metadata["section"] == "3. Affordability and EMI policy"
